@@ -1,7 +1,7 @@
-from utils import extract_text_from_pdf, clean_text
-from embeddings import generate_embeddings, calculate_similarity_matrix, perform_clustering
-from gap_logic import detect_structural_gaps
-from llm_agent import get_llm_reasoning
+from src.utils import extract_text_from_pdf, clean_text
+from src.embeddings import generate_embeddings, calculate_similarity_matrix, perform_clustering
+from src.gap_logic import detect_structural_gaps
+from src.llm_agent import get_llm_reasoning
 
 class NexGapOrchestrator:
     def __init__(self, api_key):
