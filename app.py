@@ -104,8 +104,42 @@ else:
                     
             st.markdown("---")
             
-            st.subheader("AI-Inferred Research Gaps & Future Directions")
-            st.markdown(data['refined'])
+            st.subheader("🤖 AI-Inferred Research Gaps")
+            
+            # Parse the structured LLM output
+            raw_text = data['refined']
+            
+            # If there was an API error, just show the error
+            if "Reasoning Error" in raw_text:
+                st.error(raw_text)
+            else:
+                gaps = raw_text.split("---")
+                
+                gap_counter = 1
+                for gap in gaps:
+                    if gap.strip():
+                        # Extract the fields using basic string splitting
+                        try:
+                            title = gap.split("GAP_TITLE:")[1].split("REASONING:")[0].strip()
+                            reasoning = gap.split("REASONING:")[1].split("EVIDENCE_QUOTE:")[0].strip()
+                            evidence = gap.split("EVIDENCE_QUOTE:")[1].split("DIRECTION:")[0].strip()
+                            direction = gap.split("DIRECTION:")[1].strip()
+                            
+                            st.markdown(f"### Gap {gap_counter}: {title}") # UPDATE THIS LINE
+                            gap_counter += 1
+                            
+                            st.markdown(f"**The Gap:** {reasoning}")
+                            st.markdown(f"**Future Direction:** {direction}")
+                            
+                            # The Interactive Widget!
+                            with st.expander("🔍 View Source Evidence"):
+                                st.info(f"*{evidence}*")
+                                
+                            st.markdown("<br>", unsafe_allow_html=True)
+                            
+                        except IndexError:
+                            # Fallback if the LLM breaks the strict formatting
+                            st.markdown(gap)
 
         # ----------------------------------------
         # DEVELOPER VIEW
