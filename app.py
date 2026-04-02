@@ -4,15 +4,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 from dotenv import load_dotenv
+
+# Import directly from agents.py in the same folder
 from src.agents import NexGapOrchestrator
 
-# Load the hidden API key from the .env file
+# Load the hidden API key from the .env file (if it exists)
 load_dotenv()
 
 st.set_page_config(page_title="NEXGAP", layout="wide")
 
 # --- Initialize Session State ---
-# Instead of True/False, we now track the specific role of the user
 if 'role' not in st.session_state:
     st.session_state.role = None
 if 'analysis_complete' not in st.session_state:
@@ -25,7 +26,7 @@ if st.session_state.role is None:
     
     with col2:
         st.markdown("<br><br><br>", unsafe_allow_html=True)
-        st.title("🔒 NEXGAP Login")
+        st.title("NEXGAP Login")
         st.markdown("Authenticate to access the system.")
         
         with st.form("login_form"):
@@ -46,11 +47,9 @@ if st.session_state.role is None:
 
 # --- 2. MAIN SECURE APPLICATION ---
 else:
+    # Get the API key from environment, but don't crash if it's missing 
+    # so the Mock LLM bypass will still work.
     api_key = os.getenv("GEMINI_API_KEY")
-    
-    if not api_key:
-        st.error("CRITICAL ERROR: GEMINI_API_KEY not found in .env file.")
-        st.stop()
 
     # --- SIDEBAR & CONTROLS ---
     with st.sidebar:
@@ -59,7 +58,7 @@ else:
         # Display the current logged-in role
         st.info(f"Logged in as: **{st.session_state.role.title()}**")
         
-        if st.button("🚪 Logout", use_container_width=True):
+        if st.button("Logout", use_container_width=True):
             st.session_state.role = None
             st.session_state.analysis_complete = False
             st.session_state.data = None
@@ -83,7 +82,7 @@ else:
 
     # --- MAIN UI ROUTING (ROLE-BASED) ---
     if not st.session_state.analysis_complete:
-        st.title("🔍 NEXGAP: Autonomous Research Gap Discovery")
+        st.title("NEXGAP: Autonomous Research Gap Discovery")
         st.info("Upload PDFs in the sidebar and click 'Run Analysis' to begin.")
 
     else:
@@ -93,7 +92,7 @@ else:
         # RESEARCHER VIEW
         # ----------------------------------------
         if st.session_state.role == "researcher":
-            st.title("🔍 NEXGAP: Literature Insights")
+            st.title("NEXGAP: Literature Insights")
             st.markdown("Autonomous analysis of the uploaded research pool.")
             
             st.subheader("Structural Observations")
@@ -105,14 +104,14 @@ else:
                     
             st.markdown("---")
             
-            st.subheader("🤖 AI-Inferred Research Gaps & Future Directions")
+            st.subheader("AI-Inferred Research Gaps & Future Directions")
             st.markdown(data['refined'])
 
         # ----------------------------------------
         # DEVELOPER VIEW
         # ----------------------------------------
         elif st.session_state.role == "developer":
-            st.title("🛠️ NEXGAP: Developer Diagnostics")
+            st.title("NEXGAP: Developer Diagnostics")
             
             num_papers = len(data['filenames'])
             avg_sim = np.mean(data['matrix'][np.triu_indices(num_papers, k=1)])

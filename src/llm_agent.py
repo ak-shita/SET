@@ -2,8 +2,9 @@ import google.generativeai as genai
 
 def get_llm_reasoning(api_key, paper_contents, structural_gaps):
     if not api_key:
-        return "API Key missing."
+        return "API Key missing. Please check your .env file."
 
+    # Configure the live API
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel('gemini-2.5-flash')
     
@@ -33,6 +34,7 @@ def get_llm_reasoning(api_key, paper_contents, structural_gaps):
     """
     
     try:
+        # Call the live Google API
         response = model.generate_content(prompt)
         return response.text
     except Exception as e:
