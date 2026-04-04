@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 # Import directly from agents.py in the same folder
 from src.agents import NexGapOrchestrator
+from src.llm_agent import generate_framework
 
 # Load the hidden API key from the .env file (if it exists)
 load_dotenv()
@@ -103,43 +104,70 @@ else:
                     st.warning(gap)
                     
             st.markdown("---")
-            
             st.subheader("🤖 AI-Inferred Research Gaps")
             
-            # Parse the structured LLM output
             raw_text = data['refined']
+            gap_choices = [] # <--- NEW: Empty list to store our dropdown options
             
-            # If there was an API error, just show the error
             if "Reasoning Error" in raw_text:
                 st.error(raw_text)
             else:
                 gaps = raw_text.split("---")
-                
                 gap_counter = 1
+                
                 for gap in gaps:
                     if gap.strip():
-                        # Extract the fields using basic string splitting
                         try:
                             title = gap.split("GAP_TITLE:")[1].split("REASONING:")[0].strip()
                             reasoning = gap.split("REASONING:")[1].split("EVIDENCE_QUOTE:")[0].strip()
                             evidence = gap.split("EVIDENCE_QUOTE:")[1].split("DIRECTION:")[0].strip()
                             direction = gap.split("DIRECTION:")[1].strip()
                             
-                            st.markdown(f"### Gap {gap_counter}: {title}") # UPDATE THIS LINE
-                            gap_counter += 1
+                            # Format the name and add it to our dropdown list
+                            gap_name = f"Gap {gap_counter}: {title}"
+                            gap_choices.append(gap_name) 
                             
+                            st.markdown(f"### {gap_name}")
                             st.markdown(f"**The Gap:** {reasoning}")
                             st.markdown(f"**Future Direction:** {direction}")
                             
-                            # The Interactive Widget!
                             with st.expander("🔍 View Source Evidence"):
                                 st.info(f"*{evidence}*")
                                 
                             st.markdown("<br>", unsafe_allow_html=True)
+                            gap_counter += 1
                             
                         except IndexError:
-                            # Fallback if the LLM breaks the strict formatting
                             st.markdown(gap)
+
+            # --- NEW FEATURE: GENERATE FRAMEWORK WITH DROPDOWN ---
+            st.markdown("---")
+            st.subheader("📝 Automated Draft Generation")
+            st.markdown("Select a specific gap below to convert it into a structured proposal outline.")
+            
+            # If we successfully found gaps, show the dropdown
+            if gap_choices:
+                selected_gap = st.selectbox("Choose the gap you want to write a paper on:", gap_choices)
+                
+                if st.button("Generate Research Framework", type="primary"):
+                    with st.spinner(f"Drafting proposal for {selected_gap}..."):
+                        
+                        # Tell the AI exactly which gap the user selected from the dropdown
+                        target_context = f"The user explicitly selected THIS gap to write about: '{selected_gap}'. Here is the full context of all gaps found: {raw_text}"
+                        
+                        # Call the function we imported at the top of the file
+                        framework_draft = generate_framework(api_key, target_context)
+                        
+                        st.success("Framework Generated Successfully!")
+                        with st.expander("📄 View Research Framework", expanded=True):
+                            st.markdown(framework_draft)
+                            
+                            st.download_button(
+                                label="Download as .txt",
+                                data=framework_draft,
+                                file_name="research_framework.txt",
+                                mime="text/plain"
+                            )
 
         # ----------------------------------------
         # DEVELOPER VIEW
