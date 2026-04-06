@@ -10,7 +10,7 @@ def get_llm_reasoning(api_key, paper_contents, structural_gaps):
     context = "\n\n".join([f"Paper {i+1}: {txt[:2500]}" for i, txt in enumerate(paper_contents)])
     
     prompt = f"""
-    You are a Senior Research Scientist. Perform a 'Negative Space Analysis' on these papers.
+    You are an expert researcher. Identify non-obvious research gaps.
     
     CONTEXT FROM PAPERS:
     {context}

@@ -14,12 +14,37 @@ load_dotenv()
 
 st.set_page_config(page_title="NEXGAP", layout="wide")
 
+# --- Custom CSS for UX Improvements & White-labeling ---
+st.markdown("""
+    <style>
+    /* Hide the Streamlit header (contains the Deploy button) */
+    header {visibility: hidden;}
+    
+    /* Hide the Streamlit footer */
+    footer {visibility: hidden;}
+    
+    /* Force pointer cursor on dropdowns */
+    div[data-baseweb="select"] > div {
+        cursor: pointer !important;
+    }
+    
+    /* Adjust top padding so it doesn't look empty where the header was */
+    .block-container {
+        padding-top: 2rem;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
 # --- Initialize Session State ---
 if 'role' not in st.session_state:
     st.session_state.role = None
 if 'analysis_complete' not in st.session_state:
     st.session_state.analysis_complete = False
     st.session_state.data = None
+if 'framework_draft' not in st.session_state:
+    st.session_state.framework_draft = None
+if 'last_selected_gap' not in st.session_state:
+    st.session_state.last_selected_gap = None
 
 # --- 1. LOGIN SCREEN ---
 if st.session_state.role is None:
@@ -104,7 +129,7 @@ else:
                     st.warning(gap)
                     
             st.markdown("---")
-            st.subheader("🤖 AI-Inferred Research Gaps")
+            st.subheader(" AI-Inferred Research Gaps")
             
             raw_text = data['refined']
             gap_choices = [] # <--- NEW: Empty list to store our dropdown options
@@ -131,7 +156,7 @@ else:
                             st.markdown(f"**The Gap:** {reasoning}")
                             st.markdown(f"**Future Direction:** {direction}")
                             
-                            with st.expander("🔍 View Source Evidence"):
+                            with st.expander(" View Source Evidence"):
                                 st.info(f"*{evidence}*")
                                 
                             st.markdown("<br>", unsafe_allow_html=True)
@@ -142,32 +167,38 @@ else:
 
             # --- NEW FEATURE: GENERATE FRAMEWORK WITH DROPDOWN ---
             st.markdown("---")
-            st.subheader("📝 Automated Draft Generation")
+            st.subheader("Automated Draft Generation")
             st.markdown("Select a specific gap below to convert it into a structured proposal outline.")
             
             # If we successfully found gaps, show the dropdown
             if gap_choices:
-                selected_gap = st.selectbox("Choose the gap you want to write a paper on:", gap_choices)
+                current_selection = st.selectbox("Choose the gap you want to write a paper on:", gap_choices)
+                
+                # UX FIX: If the user changes the dropdown option, clear the old draft from memory
+                if current_selection != st.session_state.last_selected_gap:
+                    st.session_state.framework_draft = None
+                    st.session_state.last_selected_gap = current_selection
                 
                 if st.button("Generate Research Framework", type="primary"):
-                    with st.spinner(f"Drafting proposal for {selected_gap}..."):
+                    with st.spinner(f"Drafting proposal for {current_selection}..."):
                         
-                        # Tell the AI exactly which gap the user selected from the dropdown
-                        target_context = f"The user explicitly selected THIS gap to write about: '{selected_gap}'. Here is the full context of all gaps found: {raw_text}"
+                        target_context = f"The user explicitly selected THIS gap to write about: '{current_selection}'. Here is the full context of all gaps found: {raw_text}"
                         
-                        # Call the function we imported at the top of the file
-                        framework_draft = generate_framework(api_key, target_context)
+                        # SAVING TO MEMORY: Store the output in session_state instead of a normal variable
+                        st.session_state.framework_draft = generate_framework(api_key, target_context)
                         
-                        st.success("Framework Generated Successfully!")
-                        with st.expander("📄 View Research Framework", expanded=True):
-                            st.markdown(framework_draft)
-                            
-                            st.download_button(
-                                label="Download as .txt",
-                                data=framework_draft,
-                                file_name="research_framework.txt",
-                                mime="text/plain"
-                            )
+                # UX FIX: Display the draft and download button ONLY if it exists in memory
+                if st.session_state.framework_draft:
+                    st.success("Framework Generated Successfully!")
+                    with st.expander("View Research Framework", expanded=True):
+                        st.markdown(st.session_state.framework_draft)
+                        
+                        st.download_button(
+                            label="Download as .txt",
+                            data=st.session_state.framework_draft,
+                            file_name="research_framework.txt",
+                            mime="text/plain"
+                        )
 
         # ----------------------------------------
         # DEVELOPER VIEW
