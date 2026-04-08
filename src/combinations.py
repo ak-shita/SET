@@ -1,10 +1,6 @@
 import re
 from itertools import product
 
-
-# -----------------------------
-# SIMPLE CONCEPT DETECTION
-# -----------------------------
 METHOD_KEYWORDS = [
     "transformer", "cnn", "rnn", "diffusion", "reinforcement learning",
     "gan", "bert", "lstm"
@@ -33,10 +29,6 @@ def extract_concepts(text):
         "data": list(set(data))
     }
 
-
-# -----------------------------
-# MAIN FUNCTION
-# -----------------------------
 def detect_missing_combinations(texts, filenames):
 
     all_methods = set()
@@ -45,7 +37,6 @@ def detect_missing_combinations(texts, filenames):
 
     existing_pairs = set()
 
-    # Extract concepts
     for text in texts:
         concepts = extract_concepts(text)
 
@@ -53,14 +44,10 @@ def detect_missing_combinations(texts, filenames):
         all_domains.update(concepts["domains"])
         all_data.update(concepts["data"])
 
-        # Track existing method-domain pairs
         for m in concepts["methods"]:
             for d in concepts["domains"]:
                 existing_pairs.add((m, d))
 
-    # -----------------------------
-    # FIND MISSING PAIRS
-    # -----------------------------
     missing = []
 
     for m, d in product(all_methods, all_domains):

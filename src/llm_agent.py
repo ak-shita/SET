@@ -48,8 +48,7 @@ def generate_framework(api_key, gaps_text):
     {gaps_text}
     
     TASK:
-    1. Select the SINGLE most impactful gap from the list provided.
-    2. Write a highly professional, structured "Research Framework" (Proposal Outline) dedicated entirely to solving that ONE specific gap. 
+    1. Write a highly professional, structured "Research Framework" (Proposal Outline) dedicated entirely to solving that ONE specific gap. 
     
     Format it exactly with these Markdown headers:
     ## Selected Target Gap: [Name of the gap you chose]
